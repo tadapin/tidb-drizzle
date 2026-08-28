@@ -1,0 +1,14 @@
+version = 0.1
+
+[default.global.parameters]
+stack_name = "drizzle-tidb-tutorial"
+region = "ap-northeast-1"
+
+[default.build.parameters]
+cached = true
+
+[default.deploy.parameters]
+resolve_s3 = true               # テンプレート置き場の S3 バケットを SAM が管理する
+resolve_image_repos = true      # ECR リポジトリを SAM が管理する
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = false

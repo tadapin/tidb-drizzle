@@ -1,0 +1,38 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Drizzle ORM x TiDB tutorial (NestJS) on Lambda via Lambda Web Adapter
+
+Parameters:
+  DatabaseUrl:
+    Type: String
+    NoEcho: true
+    Description: mysql://USER:PASSWORD@HOST:4000/tenant_acme?sslaccept=strict
+  Tenants:
+    Type: String
+    Default: acme,globex
+
+Resources:
+  Tutorial:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      Architectures: [arm64]
+      MemorySize: 1024
+      Timeout: 120                     # 02-migrate が 2 テナントで約 15 秒かかる
+      ReservedConcurrentExecutions: 1  # 同時実行 1。プールと状態を 1 インスタンスに閉じる
+      Environment:
+        Variables:
+          DATABASE_URL: !Ref DatabaseUrl
+          TENANTS: !Ref Tenants
+          PORT: '8080'
+      FunctionUrlConfig:
+        AuthType: NONE                 # 公開 URL。ホスト名はランダム。データは使い捨ての Zero
+    Metadata:
+      Dockerfile: Dockerfile
+      DockerContext: .
+      DockerTag: latest
+
+Outputs:
+  TutorialUrl:
+    Description: チュートリアルの URL
+    Value: !GetAtt TutorialUrl.FunctionUrl
